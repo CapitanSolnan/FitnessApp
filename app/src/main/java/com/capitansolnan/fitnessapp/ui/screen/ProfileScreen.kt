@@ -6,6 +6,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -16,6 +17,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
@@ -24,12 +26,13 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.capitansolnan.fitnessapp.R
 import java.util.Calendar
+import java.util.TimeZone
 
 @Composable
 fun ProfileScreen(
     nom: String,
     email: String,
-    dataNaixement: String,
+    dataNaixement: Long,
     genere: String,
     alçada: Int,
     pes: Double,
@@ -37,7 +40,8 @@ fun ProfileScreen(
     nivellActivitat: String,
     editar: () -> Unit,
 ) {
-    Column() {
+    Column(modifier = Modifier.padding(top=16.dp)) {
+        //Caixa de foto, nom i email
         Column(
             Modifier.fillMaxWidth(),
             horizontalAlignment = Alignment.CenterHorizontally
@@ -62,6 +66,7 @@ fun ProfileScreen(
             )
         }
 
+        //Caixa de informacio
         Card(
             Modifier
                 .fillMaxWidth()
@@ -79,6 +84,7 @@ fun ProfileScreen(
                         "Edat",
                         color = Color.Gray
                     )
+                    // Calcular edat de manera precisa segons la data de naixement en mil·lisegons
                     val edat = calcularEdat(dataNaixement)
                     Text(
                         edat.toString(),
@@ -118,6 +124,7 @@ fun ProfileScreen(
             }
         }
 
+        //Caixa d'objectius
         Text(
             "Objectius",
             fontSize = 20.sp,
@@ -135,6 +142,7 @@ fun ProfileScreen(
             Text(objectiu, Modifier.padding(8.dp))
         }
 
+        //Caixa de nivell d'activitat
         Text(
             "Nivell d'activitat",
             fontSize = 20.sp,
@@ -165,23 +173,28 @@ fun ProfileScreen(
     }
 
 }
-
-private fun calcularEdat(dataNaixement: String): Int {
+/*
+* Funcio per calcular l'edat a partir de la data de naixement
+* @param dataNaixement Data de naixement en format Date millis*/
+private fun calcularEdat(dataNaixement: Long): Int {
+    if (dataNaixement <= 0L) return 0
     return try {
-        val parts = dataNaixement.split("/")
-        if (parts.size != 3) return 0
-
-        val diaNaixement = parts[0].toInt()
-        val mesNaixement = parts[1].toInt() - 1
-        val anyNaixement = parts[2].toInt()
-
+        val calNaixement = Calendar.getInstance(TimeZone.getTimeZone("UTC")).apply {
+            timeInMillis = dataNaixement
+        }
         val avui = Calendar.getInstance()
+
         val anyActual = avui.get(Calendar.YEAR)
         val mesActual = avui.get(Calendar.MONTH)
         val diaActual = avui.get(Calendar.DAY_OF_MONTH)
 
+        val anyNaixement = calNaixement.get(Calendar.YEAR)
+        val mesNaixement = calNaixement.get(Calendar.MONTH)
+        val diaNaixement = calNaixement.get(Calendar.DAY_OF_MONTH)
+
         var edat = anyActual - anyNaixement
 
+        // Si encara no ha fet els anys aquest any, restem 1 a l'edat
         if (mesActual < mesNaixement || (mesActual == mesNaixement && diaActual < diaNaixement)) {
             edat--
         }

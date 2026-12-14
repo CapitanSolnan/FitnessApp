@@ -7,9 +7,9 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Button
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -19,13 +19,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import com.capitansolnan.fitnessapp.R
-import com.capitansolnan.fitnessapp.ui.component.CalendariPicker
 import com.capitansolnan.fitnessapp.ui.component.MenuDesplegable
+import com.capitansolnan.fitnessapp.ui.component.CalendariPicker
 
 @Composable
 fun EditProfileScreen(
@@ -33,52 +35,51 @@ fun EditProfileScreen(
     email: String,
     dataNaixement: Long,
     genere: String,
+    alçada: Int,
     pes: Double,
     pesObjectiu: Double,
-    alçada: Int,
     objectiu: String,
-    onSave: (
-        nom: String,
-        email: String,
-        dataNaixement: Long,
-        genere: String,
-        pes: Double,
-        pesObjectiu: Double,
-        alçada: Int
-    ) -> Unit
+    nivellActivitat: String,
+    guardar: (String, String, Long, String, Int, Double, Double, String, String) -> Unit
 ) {
     var nomNou: String by remember { mutableStateOf(nom) }
     var emailNou: String by remember { mutableStateOf(email) }
     var dataNaixementNou: Long by remember { mutableStateOf(dataNaixement) }
     var genereNou: String by remember { mutableStateOf(genere) }
+    var alçadaNou: Int by remember { mutableStateOf(alçada) }
     var pesNou: Double by remember { mutableStateOf(pes) }
     var pesObjectiuNou: Double by remember { mutableStateOf(pesObjectiu) }
-    var alçadaNou: Int by remember { mutableStateOf(alçada) }
+    var objectiuNou: String by remember { mutableStateOf(objectiu) }
+    var nivellActivitatNou: String by remember { mutableStateOf(nivellActivitat) }
 
-    var showDatePicker by remember { mutableStateOf(false) }
-    var expandedGenere by remember { mutableStateOf(false) }
-    val opcionsGenere = listOf("Masculí", "Femení", "Prefereixo no dir-ho")
+    var opcionsGenere = listOf("Masculí", "Femení", "Prefereixo no dir-ho")
+    var opcionsObjectiu = listOf("Guanyar massa muscular", "Redueix pes", "Manté el meu pes")
 
-
-
-    Column(Modifier.fillMaxWidth()) {
-        Row(Modifier
-            .fillMaxWidth()
-            .padding(16.dp)) {
+    Column() {
+        Row(Modifier.fillMaxWidth()) {
             Image(
-                painter = painterResource(R.drawable.ic_launcher_foreground),
+                painter = painterResource(id = R.drawable.ic_launcher_foreground),
                 contentDescription = null,
-                modifier = Modifier
+                Modifier
+                    .padding(start = 24.dp)
                     .size(100.dp)
                     .clip(CircleShape)
-                    .background(Color.Black)
+                    .background(Color.Black),
             )
-            Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.End) {
-                Button(onClick = {}) { Text("Canviar foto") }
-                Button(onClick = {}) { Text("Eliminar foto") }
+            Column(
+                Modifier
+                    .fillMaxWidth()
+                    .padding(end = 8.dp),
+                horizontalAlignment = Alignment.End
+            ) {
+                Button(onClick = {}) { Text(text = "Canviar foto") }
+                Button(onClick = {}) { Text(text = "Eliminar foto") }
             }
         }
-        Text("Dades personals", modifier = Modifier.padding(8.dp))
+        Text(
+            text = "Dades personals",
+            modifier = Modifier.padding(top = 16.dp, start = 8.dp)
+        )
         OutlinedTextField(
             value = nomNou,
             onValueChange = { nomNou = it },
@@ -95,16 +96,16 @@ fun EditProfileScreen(
                 .padding(8.dp)
                 .fillMaxWidth(),
         )
-
+        //Data naixement
         CalendariPicker(
             label = "Data de naixement",
             selectedDateMillis = dataNaixementNou,
             onDateSelected = { dataNaixementNou = it },
             modifier = Modifier
                 .padding(8.dp)
-                .fillMaxWidth()
+                .fillMaxWidth(),
         )
-
+        //Genere
         MenuDesplegable(
             label = "Genere",
             opcions = opcionsGenere,
@@ -112,71 +113,74 @@ fun EditProfileScreen(
             onValorSeleccionat = { genereNou = it },
             modifier = Modifier
                 .padding(8.dp)
-                .fillMaxWidth()
+                .fillMaxWidth(),
         )
 
-
-        Text("Dades físiques")
-        Row(Modifier.padding(8.dp)) {
+        //Dades físiques
+        Text(
+            text = "Dades físiques",
+            modifier = Modifier.padding(top = 16.dp, start = 8.dp)
+        )
+        Row(modifier = Modifier.fillMaxWidth()) {
             OutlinedTextField(
                 value = alçadaNou.toString(),
                 onValueChange = { alçadaNou = it.toIntOrNull() ?: 0 },
-                label = { Text("Alçada") },
-            )
+                label = { Text("Alçada (cm)") },
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(start = 8.dp, end = 4.dp),
+
+                )
             OutlinedTextField(
                 value = pesNou.toString(),
                 onValueChange = { pesNou = it.toDoubleOrNull() ?: 0.0 },
-                label = { Text("Pes") },
+                label = { Text("Pes (kg)") },
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(start = 4.dp, end = 4.dp),
             )
             OutlinedTextField(
                 value = pesObjectiuNou.toString(),
                 onValueChange = { pesObjectiuNou = it.toDoubleOrNull() ?: 0.0 },
-                label = { Text("Pes objectiu") },
-            )
+                label = { Text("Pes (kg)") },
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(start = 4.dp, end = 8.dp),
+
+                )
         }
+        Text(
+            text = "Objectiu Principal",
+            modifier = Modifier.padding(top = 16.dp, start = 8.dp)
+        )
+        MenuDesplegable(
+            label = "",
+            opcions = opcionsObjectiu,
+            valorSeleccionat = objectiuNou,
+            onValorSeleccionat = { objectiuNou = it },
+            modifier = Modifier
+                .padding(8.dp)
+                .fillMaxWidth(),
+        )
         Button(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(8.dp),
             onClick = {
-                onSave(
+                guardar(
                     nomNou,
                     emailNou,
                     dataNaixementNou,
                     genereNou,
+                    alçadaNou,
                     pesNou,
                     pesObjectiuNou,
-                    alçadaNou
+                    objectiuNou,
+                    nivellActivitatNou
                 )
-            },
-            modifier = Modifier
-                .padding(8.dp)
-                .fillMaxWidth()
-        )
-        {
-            Text("Guardar canvis")
+            }) {
+            Text("Guardar dades")
         }
+
     }
-
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-

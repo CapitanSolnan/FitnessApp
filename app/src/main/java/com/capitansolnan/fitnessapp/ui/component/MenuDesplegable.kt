@@ -1,5 +1,6 @@
 package com.capitansolnan.fitnessapp.ui.component
 
+
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -17,7 +18,7 @@ import androidx.compose.ui.Modifier
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MenuDesplegable (
+fun MenuDesplegable(
     label: String,
     opcions: List<String>,
     valorSeleccionat: String,
@@ -47,7 +48,8 @@ fun MenuDesplegable (
             modifier = Modifier
                 .menuAnchor(
                     ExposedDropdownMenuAnchorType.PrimaryNotEditable
-                ).fillMaxWidth()
+                )
+                .fillMaxWidth()
         )
 
         ExposedDropdownMenu(
